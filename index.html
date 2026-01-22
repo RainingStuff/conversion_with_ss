@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Live Server Test</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <form id="calculate-withdrawal-form">
+        <div class="user-input">
+            <label for="ss-income">Social Security Income:</label>
+            <input id="ss-income" type="text" inputmode="numeric" placeholder="0">
+        </div>
+
+        <div class="user-input">
+            <label for="other-ordinary-income">Other Ordinary Income (HYSA, non-qualified dividends, pension etc):</label>
+            <input id="other-ordinary-income" type="text" inputmode="numeric" placeholder="0">
+        </div>
+
+        <div class="user-input">
+            <label for="target-taxable-income">Target Taxable Income:</label>
+            <input id="target-taxable-income" type="text" inputmode="numeric" placeholder="0">
+        </div>
+
+        <div class="one-of">
+            <label for="filing-status">Choose a Filing Status:</label>
+            <select id="filing-status">
+                <option value="married-filing-jointly">Married Filing Jointly</option>
+                <option value="single-filer">Single</option>
+            </select>
+        </div>
+
+        <button id="calculate-btn" type="button">Calculate</button>
+        <button id="reset-btn" type="reset">Reset</button>
+    </form>
+
+    <div id="result"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
