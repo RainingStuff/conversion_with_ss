@@ -16,36 +16,59 @@ targetTaxableInput.addEventListener("input", handleDollarInput);
 
 function handleDollarInput(event) {
     const input = event.target;
+    let inputVal = input.value;
 
-    // Remove everything except digits
-    const digits = input.value.replace(/\D/g, "");
+    if (inputVal === "") return;
 
-    if (digits === "") {
-        input.value = "";
-        return;
+    // Get the original length and cursor position BEFORE formatting
+    const originalLen = inputVal.length;
+    const caretPos = input.selectionStart;
+
+    // Check for decimal
+    if (inputVal.indexOf(".") >= 0) {
+        const decimalPos = inputVal.indexOf(".");
+        let leftSide = inputVal.substring(0, decimalPos);
+        let rightSide = inputVal.substring(decimalPos);
+
+        // Remove non-digits from both sides
+        leftSide = leftSide.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        rightSide = rightSide.replace(/\D/g, "");
+
+        // Limit decimal to 2 digits
+        rightSide = rightSide.substring(0, 2);
+
+        inputVal = "$" + leftSide + "." + rightSide;
+    } else {
+        // No decimal - add commas to whole number
+        inputVal = inputVal.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+        inputVal = "$" + inputVal;
     }
 
-    // Convert to number
-    let number = Number(digits);
-
-    if (number > 1_000_000) {
-        number = 1_000_000;
+    // Enforce max 1,000,000
+    const numVal = parseFloat(inputVal.replace(/[$,]/g, ""));
+    if (numVal > 1_000_000) {
+        inputVal = "$1,000,000";
     }
 
-    // Format as USD
-    input.value = number.toLocaleString("en-US", {
-        style: "currency",
-        currency: "USD",
-        maximumFractionDigits: 0
-    });
+    input.value = inputVal;
+
+    // Calculate new cursor position based on length change
+    const updatedLen = inputVal.length;
+    const newCaretPos = updatedLen - originalLen + caretPos;
+    input.setSelectionRange(newCaretPos, newCaretPos);
 }
 
 const calculateBtn = document.getElementById("calculate-btn");
 
+function getNumericValue(input) {
+    // Remove $ and commas, parse as float
+    return parseFloat(input.value.replace(/[$,]/g, "")) || 0;
+}
+
 calculateBtn.addEventListener("click", () => {
-    const ssIncome = Number(ssIncomeInput.value.replace(/\D/g, ""));
-    const otherOrdinaryIncome = Number(otherOrdinaryInput.value.replace(/\D/g, ""));
-    const targetTaxableIncome = Number(targetTaxableInput.value.replace(/\D/g, ""));
+    const ssIncome = getNumericValue(ssIncomeInput);
+    const otherOrdinaryIncome = getNumericValue(otherOrdinaryInput);
+    const targetTaxableIncome = getNumericValue(targetTaxableInput);
 
     //convert to cents
     const ssIncomeCents = Math.round(ssIncome * 100);
